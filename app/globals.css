@@ -28,3 +28,51 @@ html {
   background: #60a5fa;
   color: #fff;
 }
+
+.nebula {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+}
+
+.nebula-1 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.12), transparent 70%);
+  top: -5%;
+  left: -5%;
+  animation: nebula1 30s ease-in-out infinite;
+}
+
+.nebula-2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.10), transparent 70%);
+  top: 50%;
+  right: -10%;
+  animation: nebula2 35s ease-in-out infinite;
+}
+
+.nebula-3 {
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08), transparent 70%);
+  bottom: -5%;
+  left: 30%;
+  animation: nebula3 28s ease-in-out infinite;
+}
+
+@keyframes nebula1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(60px, 40px) scale(1.1); }
+}
+
+@keyframes nebula2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-50px, -30px) scale(1.05); }
+}
+
+@keyframes nebula3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -50px) scale(1.08); }
+}

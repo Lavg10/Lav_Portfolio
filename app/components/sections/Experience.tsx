@@ -34,45 +34,50 @@ const EXPERIENCE = [
   },
 ];
 
+import FadeIn from "../ui/FadeIn";
+
 export default function Experience() {
   return (
     <section id="experience" className="px-6 py-20">
       <div className="mx-auto max-w-5xl">
-        <h2 id="experience-heading" className="text-2xl font-bold tracking-tight scroll-mt-24">
-          Experience
-        </h2>
+        <FadeIn>
+          <h2 id="experience-heading" className="text-2xl font-bold tracking-tight scroll-mt-24">
+            Experience
+          </h2>
+        </FadeIn>
         <div className="mt-8 space-y-8">
-          {EXPERIENCE.map((job) => (
-            <div
-              key={job.role + job.company}
-              className="rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-card-hover"
-            >
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold">{job.role}</h3>
-                  <p className="text-sm text-accent">
-                    {job.company}
-                    {job.type && (
-                      <span className="text-muted"> · {job.type}</span>
-                    )}
-                  </p>
+          {EXPERIENCE.map((job, i) => (
+            <FadeIn key={job.role + job.company} delay={i * 0.1}>
+              <div
+                className="rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-card-hover"
+              >
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold">{job.role}</h3>
+                    <p className="text-sm text-accent">
+                      {job.company}
+                      {job.type && (
+                        <span className="text-muted"> · {job.type}</span>
+                      )}
+                    </p>
+                  </div>
+                  <span className="mt-1 text-sm font-mono text-muted sm:mt-0">
+                    {job.period}
+                  </span>
                 </div>
-                <span className="mt-1 text-sm font-mono text-muted sm:mt-0">
-                  {job.period}
-                </span>
+                <ul className="mt-4 space-y-2">
+                  {job.bullets.map((b) => (
+                    <li
+                      key={b}
+                      className="flex gap-3 text-sm text-muted leading-relaxed"
+                    >
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent/60" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-4 space-y-2">
-                {job.bullets.map((b) => (
-                  <li
-                    key={b}
-                    className="flex gap-3 text-sm text-muted leading-relaxed"
-                  >
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent/60" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </FadeIn>
           ))}
         </div>
       </div>
