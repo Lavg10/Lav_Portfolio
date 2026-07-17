@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ThemeProvider from "./components/ThemeProvider";
-import AnimatedBackground from "./components/AnimatedBackground";
+import AnimatedBackground from "./components/ui/AnimatedBackground";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,19 +19,6 @@ export const metadata: Metadata = {
     "Portfolio of Lab Gurung — Flutter Developer specializing in mobile applications, REST APIs, Firebase, and Supabase.",
 };
 
-const themeScript = `
-(function() {
-  try {
-    var t = localStorage.getItem('theme');
-    if (t === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      document.documentElement.classList.add('dark');
-    }
-  } catch(e) {}
-})()
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -44,14 +30,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-full flex flex-col">
-        <ThemeProvider>
-          <AnimatedBackground />
-          {children}
-        </ThemeProvider>
+        <AnimatedBackground />
+        {children}
       </body>
     </html>
   );

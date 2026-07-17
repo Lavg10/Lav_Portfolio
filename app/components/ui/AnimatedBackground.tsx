@@ -4,19 +4,14 @@ import { useCallback } from "react";
 import { ParticlesProvider, type ParticlesPluginRegistrar } from "@tsparticles/react";
 import Particles from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
-import { useTheme } from "./ThemeProvider";
 
 export default function AnimatedBackground() {
-  const { theme } = useTheme();
-
   const particlesInit: ParticlesPluginRegistrar = useCallback(async (engine) => {
     await loadSlim(engine);
   }, []);
 
-  const color = theme === "dark" ? "#60a5fa" : "#2563eb";
-
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10">
+    <div className="pointer-events-none fixed inset-0 z-0">
       <ParticlesProvider init={particlesInit}>
         <Particles
           id="tsparticles"
@@ -25,12 +20,12 @@ export default function AnimatedBackground() {
             fullScreen: false,
             fpsLimit: 60,
             particles: {
-              color: { value: color },
+              color: { value: "#60a5fa" },
               links: {
-                color: color,
+                color: "#60a5fa",
                 distance: 150,
                 enable: true,
-                opacity: theme === "dark" ? 0.15 : 0.3,
+                opacity: 0.2,
                 width: 1,
               },
               move: {
@@ -43,7 +38,7 @@ export default function AnimatedBackground() {
                 value: 60,
               },
               opacity: {
-                value: theme === "dark" ? 0.3 : 0.5,
+                value: 0.4,
               },
               shape: { type: "circle" },
               size: { value: { min: 1, max: 3 } },
