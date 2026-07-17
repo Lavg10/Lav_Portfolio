@@ -21,13 +21,28 @@ export default function AnimatedBackground() {
     resize();
     window.addEventListener("resize", resize);
 
+    // Mouse position
+    let mouseX = -1000;
+    let mouseY = -1000;
+
+    const onMouseMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    };
+    const onMouseLeave = () => {
+      mouseX = -1000;
+      mouseY = -1000;
+    };
+    window.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("mouseleave", onMouseLeave);
+
     // Stars
-    const stars = Array.from({ length: 120 }, () => ({
+    const stars = Array.from({ length: 132 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 1.5 + 0.3,
-      twinkleSpeed: Math.random() * 0.02 + 0.005,
-      twinkleOffset: Math.random() * Math.PI * 2,
+      r: Math.random() * 2.5 + 0.8,
+      baseAlpha: Math.random() * 0.4 + 0.2,
+      sparkle: 0,
       color: ["#ffffff", "#bfdbfe", "#c4b5fd", "#a5f3fc"][
         Math.floor(Math.random() * 4)
       ],
@@ -57,19 +72,68 @@ export default function AnimatedBackground() {
     };
 
     let frame = 0;
+    const SPARKLE_RADIUS = 80;
+
+    const drawStar = (cx: number, cy: number, outerR: number, innerR: number, points: number, rotation: number) => {
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (Math.PI * i) / points - Math.PI / 2 + rotation;
+        const x = cx + r * Math.cos(angle);
+        const y = cy + r * Math.sin(angle);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    };
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       frame++;
 
+      // Find the closest star to the cursor (only one sparkles at a time)
+      let closestIdx = -1;
+      let closestDist = SPARKLE_RADIUS * SPARKLE_RADIUS;
+      for (let i = 0; i < stars.length; i++) {
+        const dx = stars[i].x - mouseX;
+        const dy = stars[i].y - mouseY;
+        const dist = dx * dx + dy * dy;
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = i;
+        }
+      }
+
       // Draw stars
-      for (const s of stars) {
-        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(frame * s.twinkleSpeed + s.twinkleOffset));
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+
+        if (i === closestIdx) {
+          s.sparkle = Math.min(s.sparkle + 0.08, 1);
+        } else {
+          s.sparkle = Math.max(s.sparkle - 0.06, 0);
+        }
+
+        const targetAlpha = s.sparkle > 0 ? 0.4 + 0.6 * s.sparkle : s.baseAlpha;
+        const currentAlpha = targetAlpha;
+        const drawRadius = s.r + s.sparkle * 2;
+        const innerRadius = drawRadius * 0.4;
+
+        drawStar(s.x, s.y, drawRadius, innerRadius, 4, frame * 0.005 + i);
         ctx.fillStyle = s.color;
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = currentAlpha;
         ctx.fill();
+
+        // Sparkle glow
+        if (s.sparkle > 0.3) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, drawRadius + 4 * s.sparkle, 0, Math.PI * 2);
+          const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, drawRadius + 4 * s.sparkle);
+          glow.addColorStop(0, `rgba(255,255,255,${0.3 * s.sparkle})`);
+          glow.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = glow;
+          ctx.fill();
+        }
       }
 
       // Draw shooting stars
@@ -116,6 +180,8 @@ export default function AnimatedBackground() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseleave", onMouseLeave);
     };
   }, []);
 
